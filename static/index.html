@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D GLB Validation Pipeline</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233B82F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'%3E%3C/path%3E%3Cpolyline points='3.27 6.96 12 12.01 20.73 6.96'%3E%3C/polyline%3E%3Cline x1='12' y1='22.08' x2='12' y2='12'%3E%3C/line%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-title">
+    <svg class="pipeline-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+      <line x1="12" y1="22.08" x2="12" y2="12"></line>
+    </svg>
+    <h1>3D GLB Validation Pipeline</h1>
+  </div>
+  <div class="device-badge" id="deviceBadge">
+    <span class="dot" id="deviceDot"></span>
+    <span id="deviceLabel">checking device&hellip;</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="errorBanner" id="errorBanner" hidden>
+    <strong id="errorTitle"></strong>
+    <span id="errorMessage"></span>
+    <button id="errorDismiss" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <!-- STEP 01 ------------------------------------------------------ -->
+  <section class="step" data-step="01">
+    <div class="step-head">
+      <span class="step-num">01</span>
+      <h2>Source Image</h2>
+      <span class="step-sub">Part A &mdash; background removal</span>
+    </div>
+
+    <div class="step-body">
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <span class="dropzone-icon">&#8593;</span>
+        <span class="dropzone-text">Click or drop an image</span>
+        <span class="dropzone-hint">PNG / JPG / WEBP</span>
+      </label>
+
+      <div class="preview-pair" id="previewPair" hidden>
+        <figure id="originalFigure">
+          <img id="originalImg" alt="Original upload">
+          <figcaption>original</figcaption>
+        </figure>
+        <figure id="preprocessedFigure" hidden>
+          <img id="preprocessedImg" alt="Background removed">
+          <figcaption>preprocessed</figcaption>
+        </figure>
+      </div>
+
+      <div class="action-row" id="preprocessActionRow" style="margin-top: 20px; display: none;">
+        <button class="btn btn-primary" id="removeBgBtn">Remove Background</button>
+      </div>
+    </div>
+
+    <div class="step-foot">
+      <span class="method-badge" id="preprocessMethod" hidden></span>
+      <span class="spinner" id="preprocessSpinner" hidden></span>
+    </div>
+  </section>
+
+  <!-- STEP 02 ------------------------------------------------------ -->
+  <section class="step" data-step="02" id="step02" aria-disabled="true">
+    <div class="step-head">
+      <span class="step-num">02</span>
+      <h2>3D Model</h2>
+      <span class="step-sub">Upload GLB mesh for validation</span>
+    </div>
+
+    <div class="step-body">
+      <label class="dropzone" id="glbDropzone" for="glbInput">
+        <input type="file" id="glbInput" accept=".glb,.gltf" hidden disabled>
+        <span class="dropzone-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--texture);">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </span>
+        <span class="dropzone-text" id="glbDropzoneText">Click or drop a .glb model</span>
+        <span class="dropzone-hint">GLB / GLTF</span>
+      </label>
+
+      <div class="model-info" id="modelInfo" hidden>
+        <div class="model-stats">
+          <span><strong id="vertCount">0</strong> verts</span>
+          <span><strong id="faceCount">0</strong> faces</span>
+          <span class="method-badge" id="generateMethod"></span>
+        </div>
+        <div class="model-preview-container">
+          <model-viewer id="glbPreview" auto-rotate camera-controls shadow-intensity="1" touch-action="pan-y"></model-viewer>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-foot">
+      <span class="spinner" id="generateSpinner" hidden></span>
+    </div>
+  </section>
+
+  <!-- STEP 03 ------------------------------------------------------ -->
+  <section class="step" data-step="03" id="step03" aria-disabled="true">
+    <div class="step-head">
+      <span class="step-num">03</span>
+      <h2>Validate</h2>
+      <span class="step-sub">Part B &mdash; semantic / geometry / texture / color scoring</span>
+    </div>
+
+    <div class="step-body">
+      <button class="btn btn-primary btn-validate" id="validateBtn" disabled>Run validation</button>
+
+      <div class="results" id="results" hidden>
+        <div class="score-grid">
+          <article class="score-card" data-axis="semantic">
+            <h3>Semantic</h3>
+            <div class="score-num"><span id="semScore">&mdash;</span><small>/100</small></div>
+            <div class="score-bar"><div class="score-bar-fill" id="semBar"></div></div>
+            <p class="score-reason" id="semReason"></p>
+          </article>
+          <article class="score-card" data-axis="geometry">
+            <h3>Geometry</h3>
+            <div class="score-num"><span id="geomScore">&mdash;</span><small>/100</small></div>
+            <div class="score-bar"><div class="score-bar-fill" id="geomBar"></div></div>
+            <p class="score-reason" id="geomReason"></p>
+          </article>
+          <article class="score-card" data-axis="texture">
+            <h3>Texture</h3>
+            <div class="score-num"><span id="texScore">&mdash;</span><small>/100</small></div>
+            <div class="score-bar"><div class="score-bar-fill" id="texBar"></div></div>
+            <p class="score-reason" id="texReason"></p>
+          </article>
+          <article class="score-card" data-axis="color">
+            <h3>Color</h3>
+            <div class="score-num"><span id="colorScore">&mdash;</span><small>/100</small></div>
+            <div class="score-bar"><div class="score-bar-fill" id="colorBar"></div></div>
+            <p class="score-reason" id="colorReason"></p>
+          </article>
+        </div>
+
+        <div class="overall">
+          <div class="overall-num">
+            <span class="overall-label">Overall</span>
+            <span class="overall-value" id="overallScore">&mdash;</span>
+          </div>
+          <p class="overall-reason" id="overallReason"></p>
+        </div>
+
+        <div class="render-debug">
+          <div class="render-main-container">
+            <img id="renderPreview" alt="Rendered mesh preview used for scoring">
+            <span class="view-used-badge" id="viewUsedBadge"></span>
+          </div>
+          <div class="render-angles-grid" id="renderAnglesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-foot">
+      <span class="spinner" id="validateSpinner" hidden></span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>session: <code id="sessionIdLabel">&mdash;</code></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
